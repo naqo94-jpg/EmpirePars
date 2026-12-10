@@ -47,6 +47,18 @@ jobs:
           fi
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
+      - name: Fix Gradle file line endings
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          for p in Path("extracted").rglob("*.gradle"):
+              s = p.read_text()
+              p.write_text(s.replace("\\n", "\n"))
+          for p in Path("extracted").rglob("*.gradle.kts"):
+              s = p.read_text()
+              p.write_text(s.replace("\\n", "\n"))
+          PY
+
       - name: Build APK
         run: gradle -p "$PROJECT_DIR" assembleDebug
 
